@@ -133,3 +133,14 @@ def test_same_json_and_html_destination_does_not_overwrite(source, tmp_path):
     result = run_cli("check", source, "--markdown", "absent.md", "--sheet", "数据", "--range", "A1:C2", "--json", output, "--html", output)
     assert result.returncode == 3
     assert output.read_text(encoding="utf-8") == "keep this report"
+
+def test_tables_lists_one_based_numbers_without_cell_values(tmp_path):
+    source = tmp_path / "tables.md"
+    source.write_text("| One |\n| --- |\n| secret-cell |\n\n| A | B |\n| --- | --- |\n", encoding="utf-8-sig")
+    result = run_cli("tables", source)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == [
+        {"table": 1, "columns": 1, "data_rows": 1, "issues": []},
+        {"table": 2, "columns": 2, "data_rows": 0, "issues": []},
+    ]
+    assert "secret-cell" not in result.stdout

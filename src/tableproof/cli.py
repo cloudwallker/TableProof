@@ -37,6 +37,8 @@ def _parser():
     commands = parser.add_subparsers(dest="command", required=True)
     inspect = commands.add_parser("inspect", help="列出工作表和使用范围")
     inspect.add_argument("file", type=Path)
+    tables = commands.add_parser("tables", help="列出 Markdown 表编号、行列数量和解析提示")
+    tables.add_argument("file", type=Path)
     check = commands.add_parser("check", help="检查明确映射的源范围和 Markdown 表")
     check.add_argument("file", type=Path)
     check.add_argument("--markdown", type=Path, required=True)
@@ -152,6 +154,14 @@ def main(argv=None):
 
             data = inspect_workbook(_read_limited(args.file, MAX_INPUT_BYTES))
             print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "tables":
+            from .markdown import MAX_INPUT_BYTES, parse_tables
+
+            text = _read_limited(args.file, MAX_INPUT_BYTES).decode("utf-8-sig")
+            tables = [{"table": t["index"] + 1, "columns": len(t["header"]),
+                       "data_rows": len(t["rows"]), "issues": t["issues"]} for t in parse_tables(text)]
+            print(json.dumps(tables, ensure_ascii=False, indent=2))
             return 0
         if args.command == "check":
             return _check(args)
