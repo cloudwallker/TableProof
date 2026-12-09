@@ -31,6 +31,8 @@ python -m pip install -e .
 
 这里只需运行与你的系统对应的激活命令。未激活环境时，也可用 `.venv/bin/python` 或 `.venv\Scripts\python.exe` 代替 `python`。代码尚未发布到 PyPI；请从本地项目目录安装，避免安装同名包。
 
+`tableproof inspect input.xlsx --sheet "Sales"` 只扫描所选工作表的已用范围。工作表名称不存在时返回输入错误。
+
 ## 快速体验
 
 ```bash
@@ -121,3 +123,5 @@ MIT License · Copyright (c) 2026 TableProof contributors.
 ## 界面体验
 
 本地 Excel 到 Markdown 保真验收工具，提供易读的逐格证据、可用键盘操作的筛选以及适配窄屏的工作台和离线 HTML 报告。
+
+用 `tableproof tables report.md` 查看从 1 开始的表格编号，再交给 `check`。JSON 输出包含行列数和解析提示，省略单元格正文。

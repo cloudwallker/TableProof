@@ -31,6 +31,8 @@ python -m pip install -e .
 
 Run only the activation command for your platform, or call `.venv/bin/python` / `.venv\Scripts\python.exe` directly. This project has not been published to PyPI; install from the local directory to avoid an unrelated package with the same name.
 
+`tableproof inspect input.xlsx --sheet "Sales"` scans the stored range of the named worksheet. An unknown worksheet produces an input error.
+
 ## Try it
 
 ```bash
@@ -114,3 +116,5 @@ MIT License · Copyright (c) 2026 TableProof contributors.
 ## Interface
 
 Local Excel-to-Markdown fidelity checks with readable cell evidence, keyboard-accessible filters, and responsive workspace and offline HTML reports.
+
+Use `tableproof tables report.md` before `check` to find the one-based table number. JSON output includes dimensions and parser warnings without cell text.
