@@ -31,6 +31,8 @@ python -m pip install -e .
 
 Run only the activation command for your platform, or call `.venv/bin/python` / `.venv\Scripts\python.exe` directly. This project has not been published to PyPI; install from the local directory to avoid an unrelated package with the same name.
 
+`tableproof inspect input.xlsx --sheet "Sales"` scans the stored range of the named worksheet. An unknown worksheet produces an input error.
+
 ## Try it
 
 ```bash

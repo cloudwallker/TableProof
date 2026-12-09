@@ -340,11 +340,16 @@ def read_range(data: bytes, sheet: str, range_ref: str, max_cells: int = MAX_CEL
     return {"sheet": sheet, "range_ref": canonical, "rows": rows, "issues": []}
 
 
-def inspect_workbook(data: bytes) -> dict:
+def inspect_workbook(data: bytes, sheet: str | None = None) -> dict:
     """Describe actual stored worksheet bounds without exposing cell content."""
     sheets = []
     with _workbook(data) as (archive, book):
-        for worksheet in book.worksheets:
+        worksheets = book.worksheets
+        if sheet is not None:
+            worksheets = [worksheet for worksheet in worksheets if worksheet.title == sheet]
+            if not worksheets:
+                raise InputError("找不到指定工作表。")
+        for worksheet in worksheets:
             cells, _, _, _ = _scan_sheet(_sheet_xml(archive, worksheet))
             if cells:
                 left = min(col for col, _ in cells)

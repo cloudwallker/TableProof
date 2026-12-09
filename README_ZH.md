@@ -31,6 +31,8 @@ python -m pip install -e .
 
 这里只需运行与你的系统对应的激活命令。未激活环境时，也可用 `.venv/bin/python` 或 `.venv\Scripts\python.exe` 代替 `python`。代码尚未发布到 PyPI；请从本地项目目录安装，避免安装同名包。
 
+`tableproof inspect input.xlsx --sheet "Sales"` 只扫描所选工作表的已用范围。工作表名称不存在时返回输入错误。
+
 ## 快速体验
 
 ```bash

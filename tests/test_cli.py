@@ -133,3 +133,14 @@ def test_same_json_and_html_destination_does_not_overwrite(source, tmp_path):
     result = run_cli("check", source, "--markdown", "absent.md", "--sheet", "数据", "--range", "A1:C2", "--json", output, "--html", output)
     assert result.returncode == 3
     assert output.read_text(encoding="utf-8") == "keep this report"
+
+def test_inspect_one_named_sheet(tmp_path):
+    path = tmp_path / "sheets.xlsx"
+    book = Workbook()
+    book.create_sheet("Selected")["C7"] = "sample"
+    book.save(path)
+    selected = run_cli("inspect", path, "--sheet", "Selected")
+    assert selected.returncode == 0, selected.stderr
+    assert json.loads(selected.stdout)["sheets"] == [{"name": "Selected", "range_ref": "C7:C7", "hidden": False}]
+    missing = run_cli("inspect", path, "--sheet", "Absent")
+    assert missing.returncode == 3

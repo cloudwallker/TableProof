@@ -37,6 +37,7 @@ def _parser():
     commands = parser.add_subparsers(dest="command", required=True)
     inspect = commands.add_parser("inspect", help="列出工作表和使用范围")
     inspect.add_argument("file", type=Path)
+    inspect.add_argument("--sheet", help="仅扫描指定工作表的已用范围")
     check = commands.add_parser("check", help="检查明确映射的源范围和 Markdown 表")
     check.add_argument("file", type=Path)
     check.add_argument("--markdown", type=Path, required=True)
@@ -150,7 +151,7 @@ def main(argv=None):
         if args.command == "inspect":
             from .xlsx import MAX_INPUT_BYTES, inspect_workbook
 
-            data = inspect_workbook(_read_limited(args.file, MAX_INPUT_BYTES))
+            data = inspect_workbook(_read_limited(args.file, MAX_INPUT_BYTES), args.sheet)
             print(json.dumps(data, ensure_ascii=False, indent=2))
             return 0
         if args.command == "check":
