@@ -144,3 +144,15 @@ def test_inspect_one_named_sheet(tmp_path):
     assert json.loads(selected.stdout)["sheets"] == [{"name": "Selected", "range_ref": "C7:C7", "hidden": False}]
     missing = run_cli("inspect", path, "--sheet", "Absent")
     assert missing.returncode == 3
+
+
+def test_tables_lists_one_based_numbers_without_cell_values(tmp_path):
+    source = tmp_path / "tables.md"
+    source.write_text("| One |\n| --- |\n| secret-cell |\n\n| A | B |\n| --- | --- |\n", encoding="utf-8-sig")
+    result = run_cli("tables", source)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == [
+        {"table": 1, "columns": 1, "data_rows": 1, "issues": []},
+        {"table": 2, "columns": 2, "data_rows": 0, "issues": []},
+    ]
+    assert "secret-cell" not in result.stdout
