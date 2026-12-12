@@ -1,6 +1,7 @@
 """Command-line entry points for independent local table verification."""
 
 import argparse
+from collections import Counter
 import json
 import sys
 from pathlib import Path
@@ -49,6 +50,7 @@ def _parser():
     check.add_argument("--no-header", dest="header", action="store_false", help="源范围全部行对齐 Markdown 数据行")
     check.add_argument("--json", dest="json_path", help="JSON 输出路径，或 - 写到 stdout")
     check.add_argument("--html", dest="html_path", type=Path, help="独立 HTML 报告路径")
+    check.add_argument("--rule-counts", action="store_true", help="按规则汇总未通过项，JSON 不含单元格内容")
     check.add_argument("--issues-only", action="store_true", help="只在 JSON 单元格列表中保留差异和无法判断项")
     check.add_argument("--max-details", type=_positive, help="限定终端列出的差异单元格数，保留完整报告")
     check.add_argument("--redact", action="store_true", help="导出时隐藏单元格内容等敏感字段")
@@ -81,6 +83,8 @@ def _check(args):
     from .report import redact_report, render_html
     from .xlsx import MAX_INPUT_BYTES as MAX_XLSX_BYTES
 
+    if args.rule_counts and (not args.json_path or args.issues_only):
+        raise InputError("--rule-counts 需指定 --json 且不能与 --issues-only 同时使用。")
     if args.issues_only and not args.json_path:
         raise InputError("--issues-only 需要指定 --json 输出。")
     outputs = []
@@ -98,8 +102,13 @@ def _check(args):
     workbook = _read_limited(args.file, MAX_XLSX_BYTES)
     markdown = _read_limited(args.markdown, MAX_MARKDOWN_BYTES).decode("utf-8-sig")
     report = audit(workbook, markdown, args.sheet, args.range_ref, args.table - 1, args.header)
-    exported = redact_report(report) if args.redact else report
     if args.json_path:
+        if args.rule_counts:
+            counts = Counter(cell["rule"] for cell in report["cells"] if cell["status"] != "PASS")
+            exported = {"status": report["status"], "summary": report["summary"],
+                        "rules": dict(sorted(counts.items())), "scopeIssues": len(report["issues"])}
+        else:
+            exported = redact_report(report) if args.redact else report
         if args.issues_only:
             exported = {**exported, "cells": [cell for cell in exported["cells"] if cell["status"] != "PASS"]}
         content = json.dumps(exported, ensure_ascii=False, indent=2) + "\n"
@@ -118,7 +127,7 @@ def _check(args):
     )
     omitted = 0
     remaining = args.max_details
-    for cell in report["cells"]:
+    for cell in (() if args.rule_counts else report["cells"]):
         if cell["status"] == "PASS":
             continue
         if remaining == 0:

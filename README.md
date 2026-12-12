@@ -122,3 +122,7 @@ Use `tableproof tables report.md` before `check` to find the one-based table num
 For large sheets, add `--max-details 10` to `check`. The terminal shows the first ten non-passing cells and a count of hidden rows of output. JSON, HTML and the exit status still reflect the entire comparison.
 
 Add `--issues-only` to `check --json -` to omit passing cells. Summary counts, scope warnings, HTML and exit codes still reflect the whole range. You can combine it with `--redact`.
+
+## Count failed checks by rule
+
+Use `check` with `--json - --rule-counts` to group failed and indeterminate cells by rule, without listing coordinates or cell values. The JSON retains overall status, totals and the number of scope issues. Exit codes and optional HTML still reflect the full comparison. Omit `--issues-only` in this mode.

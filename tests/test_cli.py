@@ -182,3 +182,16 @@ def test_issues_only_filters_json_after_redaction_and_keeps_summary(source, tmp_
     assert report["cells"] == [c for c in full["cells"] if c["status"] != "PASS"]
     assert "private-marker" not in result.stdout
     assert run_cli(*args, "--issues-only").returncode == 3
+
+def test_rule_counts_keep_totals_and_omit_cells(source, tmp_path):
+    md = tmp_path / "sample.md"
+    md.write_text("| 编号 | 金额 | 地区 |\n| --- | --- | --- |\n| 123 | 0 | NA |", encoding="utf-8")
+    args = ("check", source, "--markdown", md, "--sheet", "数据", "--range", "A1:C2", "--json", "-")
+    full = run_cli(*args)
+    compact = run_cli(*args, "--rule-counts")
+    assert compact.returncode == full.returncode == 1
+    result = json.loads(compact.stdout)
+    assert result["summary"] == json.loads(full.stdout)["summary"]
+    assert sum(result["rules"].values()) == result["summary"]["failed"]
+    assert "00123" not in compact.stdout and "cells" not in result
+    assert run_cli(*args, "--rule-counts", "--issues-only").returncode == 3
