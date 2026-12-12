@@ -1,9 +1,9 @@
 """Command-line entry points for independent local table verification."""
 
 import argparse
-from collections import Counter
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 from . import __version__

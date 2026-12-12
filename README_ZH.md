@@ -133,3 +133,9 @@ MIT License · Copyright (c) 2026 TableProof contributors.
 ## 按规则统计异常
 
 给 `check` 加上 `--json - --rule-counts`，可按规则统计差异和无法判断的单元格。JSON 保留整体状态、汇总和范围提示数量，省略坐标与单元格内容。退出码和可选的 HTML 仍依据完整比较结果。此模式不能与 `--issues-only` 同用。
+
+使用随附工作簿验证规则统计。
+
+```sh
+tableproof check examples/synthetic.xlsx --markdown examples/correct.md --sheet Demo --range A1:D4 --json - --rule-counts
+```

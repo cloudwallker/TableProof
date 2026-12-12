@@ -126,3 +126,9 @@ Add `--issues-only` to `check --json -` to omit passing cells. Summary counts, s
 ## Count failed checks by rule
 
 Use `check` with `--json - --rule-counts` to group failed and indeterminate cells by rule, without listing coordinates or cell values. The JSON retains overall status, totals and the number of scope issues. Exit codes and optional HTML still reflect the full comparison. Omit `--issues-only` in this mode.
+
+Try it with the included workbook.
+
+```sh
+tableproof check examples/synthetic.xlsx --markdown examples/correct.md --sheet Demo --range A1:D4 --json - --rule-counts
+```
