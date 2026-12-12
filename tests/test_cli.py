@@ -168,3 +168,17 @@ def test_detail_cap_preserves_complete_json_and_exit_code(source, tmp_path):
     assert "A2:" in result.stderr and "B2:" not in result.stderr
     assert "另有 2 项" in result.stderr
     assert run_cli(*args, "--max-details", "0").returncode == 3
+
+def test_issues_only_filters_json_after_redaction_and_keeps_summary(source, tmp_path):
+    md = tmp_path / "bad.md"
+    md.write_text("| 编号 | 金额 | 地区 |\n| --- | --- | --- |\n| 0 | 0 | private-marker |", encoding="utf-8")
+    args = ("check", source, "--markdown", md, "--sheet", "数据", "--range", "A1:C2")
+    full = json.loads(run_cli(*args, "--json", "-", "--redact").stdout)
+    result = run_cli(*args, "--json", "-", "--redact", "--issues-only")
+    assert result.returncode == 1, result.stderr
+    report = json.loads(result.stdout)
+    assert report["summary"] == full["summary"]
+    assert 0 < len(report["cells"]) < len(full["cells"])
+    assert report["cells"] == [c for c in full["cells"] if c["status"] != "PASS"]
+    assert "private-marker" not in result.stdout
+    assert run_cli(*args, "--issues-only").returncode == 3

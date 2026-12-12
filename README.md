@@ -120,3 +120,5 @@ Local Excel-to-Markdown fidelity checks with readable cell evidence, keyboard-ac
 Use `tableproof tables report.md` before `check` to find the one-based table number. JSON output includes dimensions and parser warnings without cell text.
 
 For large sheets, add `--max-details 10` to `check`. The terminal shows the first ten non-passing cells and a count of hidden rows of output. JSON, HTML and the exit status still reflect the entire comparison.
+
+Add `--issues-only` to `check --json -` to omit passing cells. Summary counts, scope warnings, HTML and exit codes still reflect the whole range. You can combine it with `--redact`.

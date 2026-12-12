@@ -49,6 +49,7 @@ def _parser():
     check.add_argument("--no-header", dest="header", action="store_false", help="源范围全部行对齐 Markdown 数据行")
     check.add_argument("--json", dest="json_path", help="JSON 输出路径，或 - 写到 stdout")
     check.add_argument("--html", dest="html_path", type=Path, help="独立 HTML 报告路径")
+    check.add_argument("--issues-only", action="store_true", help="只在 JSON 单元格列表中保留差异和无法判断项")
     check.add_argument("--max-details", type=_positive, help="限定终端列出的差异单元格数，保留完整报告")
     check.add_argument("--redact", action="store_true", help="导出时隐藏单元格内容等敏感字段")
     serve = commands.add_parser("serve", help="启动只监听 127.0.0.1 的本地界面")
@@ -80,6 +81,8 @@ def _check(args):
     from .report import redact_report, render_html
     from .xlsx import MAX_INPUT_BYTES as MAX_XLSX_BYTES
 
+    if args.issues_only and not args.json_path:
+        raise InputError("--issues-only 需要指定 --json 输出。")
     outputs = []
     if args.json_path and args.json_path != "-":
         outputs.append(Path(args.json_path))
@@ -97,6 +100,8 @@ def _check(args):
     report = audit(workbook, markdown, args.sheet, args.range_ref, args.table - 1, args.header)
     exported = redact_report(report) if args.redact else report
     if args.json_path:
+        if args.issues_only:
+            exported = {**exported, "cells": [cell for cell in exported["cells"] if cell["status"] != "PASS"]}
         content = json.dumps(exported, ensure_ascii=False, indent=2) + "\n"
         if args.json_path == "-":
             print(content, end="")

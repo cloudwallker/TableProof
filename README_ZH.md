@@ -127,3 +127,5 @@ MIT License · Copyright (c) 2026 TableProof contributors.
 用 `tableproof tables report.md` 查看从 1 开始的表格编号，再交给 `check`。JSON 输出包含行列数和解析提示，省略单元格正文。
 
 大表比对可给 `check` 加上 `--max-details 10`，终端仅展开前 10 个未通过的单元格并列出省略数量。JSON、HTML 和退出码仍反映全部比对结果。
+
+`check --json - --issues-only` 只列差异及无法判断的单元格。统计、范围提示、HTML 和退出码仍覆盖整个区域，可同时用 `--redact` 脱敏。
