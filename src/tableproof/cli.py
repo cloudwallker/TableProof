@@ -49,6 +49,7 @@ def _parser():
     check.add_argument("--no-header", dest="header", action="store_false", help="源范围全部行对齐 Markdown 数据行")
     check.add_argument("--json", dest="json_path", help="JSON 输出路径，或 - 写到 stdout")
     check.add_argument("--html", dest="html_path", type=Path, help="独立 HTML 报告路径")
+    check.add_argument("--max-details", type=_positive, help="限定终端列出的差异单元格数，保留完整报告")
     check.add_argument("--redact", action="store_true", help="导出时隐藏单元格内容等敏感字段")
     serve = commands.add_parser("serve", help="启动只监听 127.0.0.1 的本地界面")
     serve.add_argument("--port", type=_port, default=8765)
@@ -110,9 +111,19 @@ def _check(args):
         f"通过 {summary['passed']} · 差异 {summary['failed']} · 无法判断 {summary['indeterminate']}",
         file=stream,
     )
+    omitted = 0
+    remaining = args.max_details
     for cell in report["cells"]:
-        if cell["status"] != "PASS":
-            print(f"  {cell['coordinate']}: {cell['status']} [{cell['rule']}]", file=stream)
+        if cell["status"] == "PASS":
+            continue
+        if remaining == 0:
+            omitted += 1
+            continue
+        print(f"  {cell['coordinate']}: {cell['status']} [{cell['rule']}]", file=stream)
+        if remaining is not None:
+            remaining -= 1
+    if omitted:
+        print(f"  另有 {omitted} 项未展开，可用 --json 或 --html 查看详情。", file=stream)
     if report["issues"]:
         print(f"  范围或结构提示：{len(report['issues'])} 项；使用 --json 或 --html 查看详情。", file=stream)
     return {"PASS": 0, "FAIL": 1, "INDETERMINATE": 2}[report["status"]]

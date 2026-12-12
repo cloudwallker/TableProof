@@ -156,3 +156,15 @@ def test_tables_lists_one_based_numbers_without_cell_values(tmp_path):
         {"table": 2, "columns": 2, "data_rows": 0, "issues": []},
     ]
     assert "secret-cell" not in result.stdout
+
+def test_detail_cap_preserves_complete_json_and_exit_code(source, tmp_path):
+    md = tmp_path / "bad.md"
+    md.write_text("| 编号 | 金额 | 地区 |\n| --- | --- | --- |\n| 0 | 0 | 0 |", encoding="utf-8")
+    args = ("check", source, "--markdown", md, "--sheet", "数据", "--range", "A1:C2", "--json", "-")
+    result = run_cli(*args, "--max-details", "1")
+    assert result.returncode == 1, result.stderr
+    report = json.loads(result.stdout)
+    assert report["summary"]["failed"] == 3
+    assert "A2:" in result.stderr and "B2:" not in result.stderr
+    assert "另有 2 项" in result.stderr
+    assert run_cli(*args, "--max-details", "0").returncode == 3

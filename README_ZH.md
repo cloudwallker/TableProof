@@ -125,3 +125,5 @@ MIT License · Copyright (c) 2026 TableProof contributors.
 本地 Excel 到 Markdown 保真验收工具，提供易读的逐格证据、可用键盘操作的筛选以及适配窄屏的工作台和离线 HTML 报告。
 
 用 `tableproof tables report.md` 查看从 1 开始的表格编号，再交给 `check`。JSON 输出包含行列数和解析提示，省略单元格正文。
+
+大表比对可给 `check` 加上 `--max-details 10`，终端仅展开前 10 个未通过的单元格并列出省略数量。JSON、HTML 和退出码仍反映全部比对结果。

@@ -118,3 +118,5 @@ MIT License · Copyright (c) 2026 TableProof contributors.
 Local Excel-to-Markdown fidelity checks with readable cell evidence, keyboard-accessible filters, and responsive workspace and offline HTML reports.
 
 Use `tableproof tables report.md` before `check` to find the one-based table number. JSON output includes dimensions and parser warnings without cell text.
+
+For large sheets, add `--max-details 10` to `check`. The terminal shows the first ten non-passing cells and a count of hidden rows of output. JSON, HTML and the exit status still reflect the entire comparison.
